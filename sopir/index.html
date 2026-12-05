@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Portal Armada Sopir Internal - PT. KNB</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <link rel="stylesheet" href="../shared/styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+<body class="portal-body">
+  <div class="portal-container">
+
+    <div class="dept-header">
+      <div>
+        <div class="dept-header-sub">HP Armada Internal</div>
+        <div class="dept-header-name" id="myNamaSopir">Memuat...</div>
+        <div class="dept-header-meta">ID Mobil: <span id="myNikSopir" style="font-weight:bold;color:#facc15;">-</span></div>
+      </div>
+      <button type="button" id="btnRefreshSopir" class="btn-refresh">🔄 Refresh</button>
+    </div>
+
+    <div class="section-bar">
+      <span class="section-title">DAFTAR MUATAN TRUK INI:</span>
+      <span id="labelTotalTugasSopir" class="section-count">0 Pesanan</span>
+    </div>
+
+    <div id="taskListSopir">
+      <div style="text-align:center;padding:30px;color:#64748b;background:#fff;border-radius:10px;border:1px solid #cbd5e1;">Memuat muatan truk...</div>
+    </div>
+
+  </div>
+
+  <!-- MODAL KONFIRMASI BARANG TIBA -->
+  <div id="modalReceive" class="modal-overlay">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1.5px solid #e2e8f0;padding-bottom:8px;margin-bottom:10px;">
+        <div style="font-weight:900;font-size:14.5px;color:#16a34a;">🏁 KONFIRMASI BARANG TIBA</div>
+        <button type="button" id="btnCloseRcvTop" style="background:none;border:none;font-size:18px;color:#94a3b8;cursor:pointer;">✖</button>
+      </div>
+
+      <input type="hidden" id="rcvIdPipeline">
+      <input type="hidden" id="rcvKodeStep">
+      <input type="hidden" id="rcvLatValue">
+      <input type="hidden" id="rcvLongValue">
+
+      <div style="background:#ecfdf5;border:1px solid #a7f3d0;padding:8px 10px;border-radius:6px;font-size:11px;color:#065f46;display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px;">
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span style="font-size:16px;">📍</span>
+          <span id="rcvGpsStatus">Mengunci titik GPS kedatangan...</span>
+        </div>
+        <button type="button" id="btnRecheckGpsSopir" style="background:#fff;border:1px solid #059669;color:#059669;padding:3px 7px;border-radius:5px;font-size:10px;font-weight:bold;cursor:pointer;flex-shrink:0;">🔄 Cek Ulang</button>
+      </div>
+      <div id="errRcvGps" class="error-msg">⚠️ Titik GPS belum terkunci! Aktifkan lokasi lalu klik Cek Ulang.</div>
+
+      <div id="rcvPhotoArea" style="background:#f8fafc;border:1.5px dashed #cbd5e0;padding:10px;border-radius:8px;margin-top:6px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+          <label style="font-size:11px;font-weight:bold;color:#2b6cb0;">📸 Foto Surat Jalan Cap Basah (Maks 8):*</label>
+          <span id="labelFotoCountTiba" style="font-size:10.5px;font-weight:700;color:#4a5568;">(0/8 Foto)</span>
+        </div>
+        <button type="button" id="btnPilihFotoTiba" style="width:100%;background:#fff;border:1.5px solid #3182ce;color:#3182ce;padding:7px;border-radius:6px;font-size:11.5px;font-weight:bold;cursor:pointer;margin:4px 0 6px;">
+          + Ambil / Tambah Foto (Kamera / Galeri)
+        </button>
+        <input type="file" id="rcvInputFoto" accept="image/*" multiple style="display:none;">
+        <div style="font-size:10px;color:#718096;">*Pastikan cap basah customer dan tanda tangan penerima terlihat jelas.</div>
+        <div id="gridPreviewFotoTiba" class="knb-photo-grid"></div>
+      </div>
+      <div id="errRcvFoto" class="error-msg">⚠️ Wajib lampirkan minimal 1 foto surat jalan cap basah!</div>
+
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;border-top:1px solid #e2e8f0;padding-top:10px;">
+        <button type="button" id="btnCloseRcvBottom" style="background:#e2e8f0;color:#475569;border:none;padding:9px 14px;border-radius:6px;font-size:12px;font-weight:bold;cursor:pointer;">Batal</button>
+        <button type="button" id="btnSubmitReceive" style="background:#16a34a;color:#fff;border:none;padding:9px 18px;border-radius:6px;font-size:12px;font-weight:bold;cursor:pointer;">
+          ✅ Selesai Diterima Customer
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./sopir.js"></script>
+</body>
+</html>

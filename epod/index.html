@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Konfirmasi Pengiriman (e-POD) - PT. KNB</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <link rel="stylesheet" href="../shared/styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <style>
+    body { background-color: #f8fafc; padding: 14px; color: #1e293b; }
+    .epod-card { background: #fff; border-radius: 12px; padding: 18px; border: 1.5px solid #e2e8f0; box-shadow: 0 4px 18px rgba(0,0,0,0.06); max-width: 440px; margin: 0 auto; }
+    .preloader-card { background: #fff; border-radius: 16px; padding: 34px 20px; border: 1.5px solid #e2e8f0; box-shadow: 0 10px 30px rgba(0,0,0,0.06); max-width: 440px; margin: 40px auto 0; text-align: center; }
+    @keyframes floatTruck { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+    .preloader-truck-anim { display: inline-block; animation: floatTruck 2s ease-in-out infinite; margin-bottom: 8px; }
+    .preloader-spinner { width: 32px; height: 32px; border: 3px solid #e2e8f0; border-top-color: #0284c7; border-radius: 50%; animation: spinBtn 0.8s linear infinite; margin: 14px auto 10px; }
+    .btn-epod-submit { width: 100%; background: #16a34a; color: #fff; border: none; padding: 14px; border-radius: 8px; font-size: 14px; font-weight: 900; cursor: pointer; margin-top: 14px; box-shadow: 0 4px 14px rgba(22,163,74,0.35); display: flex; align-items: center; justify-content: center; gap: 8px; }
+    .btn-epod-submit:disabled { opacity: 0.6; cursor: not-allowed; }
+  </style>
+</head>
+<body>
+
+  <div class="preloader-card" id="smartPreloader">
+    <div class="preloader-truck-anim">
+      <svg width="68" height="68" viewBox="0 0 64 64" fill="none">
+        <rect x="6" y="16" width="34" height="26" rx="2" fill="#F59E0B"/>
+        <path d="M40 24H50L56 32V42H40V24Z" fill="#EF4444"/>
+        <rect x="42" y="27" width="8" height="6" rx="1" fill="#BAE6FD"/>
+        <circle cx="18" cy="44" r="5" fill="#334155" stroke="#F8FAFC" stroke-width="2"/>
+        <circle cx="48" cy="44" r="5" fill="#334155" stroke="#F8FAFC" stroke-width="2"/>
+        <rect x="6" y="38" width="34" height="4" fill="#D97706"/>
+        <circle cx="54" cy="38" r="1.5" fill="#FACC15"/>
+      </svg>
+    </div>
+    <div style="font-size:11px;font-weight:800;color:#0284c7;letter-spacing:0.5px;text-transform:uppercase;">PT. KARYA NAPTHA BELIDE</div>
+    <div style="font-size:16.5px;font-weight:900;color:#0f172a;margin-top:4px;">Memverifikasi Pengiriman...</div>
+    <div class="preloader-spinner"></div>
+    <div id="preloaderSubtext" style="font-size:11.5px;color:#64748b;line-height:1.4;max-width:280px;margin:0 auto;">
+      Menghubungkan ke server &amp; memeriksa status surat jalan...
+    </div>
+  </div>
+
+  <div class="epod-card" id="mainCard" style="display:none;">
+    <div style="text-align:center;border-bottom:1.5px solid #e2e8f0;padding-bottom:12px;margin-bottom:12px;">
+      <div style="font-size:11px;font-weight:bold;color:#0284c7;text-transform:uppercase;letter-spacing:0.5px;">PT. KARYA NAPTHA BELIDE</div>
+      <div style="font-size:16.5px;font-weight:900;color:#1e293b;margin-top:2px;">KONFIRMASI BARANG TIBA</div>
+      <div style="font-size:11px;color:#64748b;">Bukti Penerimaan Elektronik (e-POD Sopir)</div>
+    </div>
+
+    <div style="background:#f1f5f9;padding:12px;border-radius:8px;font-size:12px;line-height:1.6;margin-bottom:12px;border:1px solid #e2e8f0;" id="dispOrderInfo">
+      Memuat rincian surat muatan...
+    </div>
+
+    <div style="background:#ecfdf5;border:1px solid #a7f3d0;padding:10px;border-radius:8px;font-size:11.5px;color:#065f46;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span style="font-size:20px;">📍</span>
+        <div>
+          <div style="font-weight:bold;">Titik Lokasi Kedatangan:</div>
+          <span id="gpsStatusText">Mengunci titik GPS satelit Anda...</span>
+        </div>
+      </div>
+      <button type="button" id="btnRecheckGps" style="background:#fff;border:1px solid #059669;color:#059669;padding:5px 8px;border-radius:6px;font-size:10.5px;font-weight:bold;cursor:pointer;flex-shrink:0;">🔄 Cek Ulang</button>
+    </div>
+
+    <div id="podPhotoArea" style="background:#fff;border:1.5px dashed #cbd5e0;padding:12px;border-radius:8px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+        <label style="font-size:11px;font-weight:bold;color:#1e293b;">📸 Foto Surat Jalan Cap Basah (Maks 8 Foto):*</label>
+        <span id="labelFotoCountPod" style="font-size:10.5px;font-weight:700;color:#4a5568;">(0/8 Foto)</span>
+      </div>
+      <button type="button" id="btnPilihFotoPod" style="width:100%;background:#fff;border:1.5px solid #0284c7;color:#0284c7;padding:8px;border-radius:6px;font-size:11.5px;font-weight:bold;cursor:pointer;margin:6px 0;">
+        + Ambil / Tambah Foto (Kamera / Galeri)
+      </button>
+      <input type="file" id="inputFotoPod" accept="image/*" multiple style="display:none;">
+      <div style="font-size:10px;color:#64748b;">*Pastikan stempel cap basah customer dan tanda tangan penerima terlihat jelas.</div>
+      <div id="gridPreviewFotoPod" class="knb-photo-grid"></div>
+    </div>
+
+    <button type="button" class="btn-epod-submit" id="btnSubmitPod">
+      ✅ BARANG SELESAI DITERIMA CUSTOMER
+    </button>
+  </div>
+
+  <script type="module" src="./driver.js"></script>
+</body>
+</html>

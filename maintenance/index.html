@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Portal Maintenance &amp; Teknisi - PT. KNB</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <link rel="stylesheet" href="../shared/styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+<body class="portal-body">
+  <div class="portal-container">
+
+    <div class="dept-header">
+      <div>
+        <div class="dept-header-sub">Divisi Maintenance &amp; Field Service</div>
+        <div class="dept-header-name" id="myNamaMaintenance">Memuat...</div>
+        <div class="dept-header-meta">Level <span id="myLevelMaintenance">-</span> • <span id="myNikMaintenance">-</span></div>
+      </div>
+      <button type="button" id="btnRefreshMaintenance" class="btn-refresh">🔄 Refresh</button>
+    </div>
+
+    <div class="section-bar">
+      <span class="section-title">DAFTAR TUGAS LAPANGAN:</span>
+      <span id="labelTotalTugasMaintenance" class="section-count">0 Pesanan</span>
+    </div>
+
+    <div id="taskListMaintenance">
+      <div style="text-align:center;padding:30px;color:#64748b;background:#fff;border-radius:10px;border:1px solid #cbd5e1;">Memuat tugas lapangan...</div>
+    </div>
+
+  </div>
+
+  <!-- MODAL 1: BERANGKAT KE LOKASI -->
+  <div id="modalMntBerangkat" class="modal-overlay">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1.5px solid #e2e8f0;padding-bottom:8px;margin-bottom:10px;">
+        <div>
+          <div style="font-weight:900;font-size:14.5px;color:#0284c7;" id="lblMntBerangkatTitle">🚚 BERANGKAT KE LOKASI</div>
+          <div style="font-size:10.5px;color:#64748b;font-family:monospace;" id="lblMntBerangkatSpk">-</div>
+        </div>
+        <button type="button" id="btnCloseMntBrkTop" style="background:none;border:none;font-size:18px;color:#94a3b8;cursor:pointer;">✖</button>
+      </div>
+
+      <input type="hidden" id="mntBrkIdPipeline">
+      <input type="hidden" id="mntBrkKodeStep">
+      <input type="hidden" id="mntBrkIdMobil">
+
+      <label class="form-label" for="mntCariMobil">Pilih Mobil / Armada Kantor:*</label>
+      <div style="position:relative;margin-bottom:6px;">
+        <input type="text" id="mntCariMobil" class="form-input" placeholder="Ketik kode/nama armada (mis: Grandmax)..." autocomplete="off" style="margin-bottom:0;">
+        <div id="suggestBoxMobilMnt" class="suggest-box d-none"></div>
+      </div>
+      <div id="errMntMobil" class="error-msg" style="margin-top:2px;">⚠️ Wajib memilih armada kantor!</div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px;">
+        <div>
+          <label class="form-label" for="mntPlatTruk">No. Plat Polisi:*</label>
+          <input type="text" id="mntPlatTruk" class="form-input" placeholder="BG 1234 CD" style="text-transform:uppercase;font-weight:bold;">
+          <div id="errMntPlat" class="error-msg">⚠️ No. Plat wajib diisi!</div>
+        </div>
+        <div>
+          <label class="form-label" for="mntKmBerangkat">KM Berangkat:*</label>
+          <input type="number" id="mntKmBerangkat" class="form-input" placeholder="45200" style="font-weight:bold;">
+          <div id="errMntKmBerangkat" class="error-msg">⚠️ KM Berangkat wajib > 0!</div>
+        </div>
+      </div>
+
+      <div id="mntPhotoAreaBerangkat" style="background:#f8fafc;border:1.5px dashed #cbd5e0;padding:10px;border-radius:8px;margin-top:6px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+          <label style="font-size:11px;font-weight:bold;color:#2b6cb0;">📸 Foto Armada &amp; Alat Kerja (Maks 8):*</label>
+          <span id="labelFotoCountMntBrk" style="font-size:10.5px;font-weight:700;color:#4a5568;">(0/8 Foto)</span>
+        </div>
+        <button type="button" id="btnPilihFotoMntBrk" style="width:100%;background:#fff;border:1.5px solid #3182ce;color:#3182ce;padding:7px;border-radius:6px;font-size:11.5px;font-weight:bold;cursor:pointer;margin:4px 0 6px;">
+          + Ambil / Tambah Foto (Kamera / Galeri)
+        </button>
+        <input type="file" id="inputFotoMntBrk" accept="image/*" multiple style="display:none;">
+        <div id="gridPreviewFotoMntBrk" class="knb-photo-grid"></div>
+      </div>
+      <div id="errMntFotoBerangkat" class="error-msg">⚠️ Wajib lampirkan minimal 1 foto alat kerja/armada!</div>
+
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;border-top:1px solid #e2e8f0;padding-top:10px;">
+        <button type="button" id="btnCloseMntBrkBottom" style="background:#e2e8f0;color:#475569;border:none;padding:9px 14px;border-radius:6px;font-size:12px;font-weight:bold;cursor:pointer;">Batal</button>
+        <button type="button" id="btnSubmitMntBerangkat" style="background:#0284c7;color:#fff;border:none;padding:9px 18px;border-radius:6px;font-size:12px;font-weight:bold;cursor:pointer;">
+          🚚 Mulai Perjalanan
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: SELESAI PEKERJAAN LAPANGAN -->
+  <div id="modalMntSelesai" class="modal-overlay">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1.5px solid #e2e8f0;padding-bottom:8px;margin-bottom:10px;">
+        <div>
+          <div style="font-weight:900;font-size:14.5px;color:#16a34a;" id="lblMntSelesaiTitle">🏁 SELESAI PEKERJAAN</div>
+          <div style="font-size:10.5px;color:#64748b;font-family:monospace;" id="lblMntSelesaiSpk">-</div>
+        </div>
+        <button type="button" id="btnCloseMntSlsTop" style="background:none;border:none;font-size:18px;color:#94a3b8;cursor:pointer;">✖</button>
+      </div>
+
+      <input type="hidden" id="mntSlsIdPipeline">
+      <input type="hidden" id="mntSlsKodeStep">
+      <input type="hidden" id="mntSlsLat">
+      <input type="hidden" id="mntSlsLong">
+
+      <div style="background:#ecfdf5;border:1px solid #a7f3d0;padding:8px 10px;border-radius:6px;font-size:11px;color:#065f46;display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px;">
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span style="font-size:16px;">📍</span>
+          <span id="mntGpsStatus">Mengunci titik GPS customer...</span>
+        </div>
+        <button type="button" id="btnRecheckGpsMnt" style="background:#fff;border:1px solid #059669;color:#059669;padding:3px 7px;border-radius:5px;font-size:10px;font-weight:bold;cursor:pointer;flex-shrink:0;">🔄 Cek Ulang</button>
+      </div>
+      <div id="errMntGps" class="error-msg">⚠️ Titik GPS belum terkunci!</div>
+
+      <div id="mntPhotoAreaSelesai" style="background:#f8fafc;border:1.5px dashed #cbd5e0;padding:10px;border-radius:8px;margin-top:6px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+          <label style="font-size:11px;font-weight:bold;color:#2b6cb0;">📸 Foto Hasil / Berita Acara (Maks 8):*</label>
+          <span id="labelFotoCountMntSls" style="font-size:10.5px;font-weight:700;color:#4a5568;">(0/8 Foto)</span>
+        </div>
+        <button type="button" id="btnPilihFotoMntSls" style="width:100%;background:#fff;border:1.5px solid #3182ce;color:#3182ce;padding:7px;border-radius:6px;font-size:11.5px;font-weight:bold;cursor:pointer;margin:4px 0 6px;">
+          + Ambil / Tambah Foto (Kamera / Galeri)
+        </button>
+        <input type="file" id="inputFotoMntSls" accept="image/*" multiple style="display:none;">
+        <div id="gridPreviewFotoMntSls" class="knb-photo-grid"></div>
+      </div>
+      <div id="errMntFotoSelesai" class="error-msg">⚠️ Wajib lampirkan minimal 1 foto hasil pekerjaan!</div>
+
+      <label class="form-label" for="mntCatatanSelesai" style="margin-top:8px;">Catatan Teknis Pekerjaan:*</label>
+      <textarea id="mntCatatanSelesai" class="form-textarea" rows="3" placeholder="Tuliskan sparepart diganti, kendala, atau hasil uji coba..."></textarea>
+      <div id="errMntCatatan" class="error-msg">⚠️ Catatan teknis wajib diisi!</div>
+
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;border-top:1px solid #e2e8f0;padding-top:10px;">
+        <button type="button" id="btnCloseMntSlsBottom" style="background:#e2e8f0;color:#475569;border:none;padding:9px 14px;border-radius:6px;font-size:12px;font-weight:bold;cursor:pointer;">Batal</button>
+        <button type="button" id="btnSubmitMntSelesai" style="background:#16a34a;color:#fff;border:none;padding:9px 18px;border-radius:6px;font-size:12px;font-weight:bold;cursor:pointer;">
+          ✅ Selesai di Lokasi
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: CATAT KM PULANG KANTOR -->
+  <div id="modalMntKmPulang" class="modal-overlay">
+    <div class="modal-card" style="max-width:400px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1.5px solid #e2e8f0;padding-bottom:8px;margin-bottom:10px;">
+        <div style="font-weight:900;font-size:14.5px;color:#0284c7;">🏢 ARMADA TIBA DI KANTOR</div>
+        <button type="button" id="btnCloseMntKmTop" style="background:none;border:none;font-size:18px;color:#94a3b8;cursor:pointer;">✖</button>
+      </div>
+
+      <input type="hidden" id="mntPlgIdPipeline">
+      <input type="hidden" id="mntPlgKodeStep">
+      <input type="hidden" id="mntPlgKmAwal">
+
+      <div style="background:#f8fafc;padding:10px;border-radius:6px;border:1px solid #e2e8f0;font-size:12px;margin-bottom:10px;line-height:1.5;">
+        <div>📋 <b>No. SPK:</b> <span id="mntPlgNoSpk" style="font-family:monospace;color:#0284c7;font-weight:bold;">-</span></div>
+        <div>🛫 <b>KM Berangkat:</b> <code id="mntPlgKmAwalTeks" style="font-weight:bold;color:#0284c7;">0</code></div>
+      </div>
+
+      <label class="form-label" for="mntKmPulangInput">Angka KM Spedometer Pulang:*</label>
+      <input type="number" id="mntKmPulangInput" class="form-input" placeholder="Ketik angka spedometer saat tiba di kantor..." style="font-weight:bold;font-size:13px;">
+      <div id="errMntKmPulang" class="error-msg">⚠️ KM Pulang wajib lebih besar dari KM Berangkat!</div>
+
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;border-top:1px solid #e2e8f0;padding-top:10px;">
+        <button type="button" id="btnCloseMntKmBottom" style="background:#e2e8f0;color:#475569;border:none;padding:9px 14px;border-radius:6px;font-size:12px;font-weight:bold;cursor:pointer;">Batal</button>
+        <button type="button" id="btnSubmitMntKmPulang" style="background:#0284c7;color:#fff;border:none;padding:9px 18px;border-radius:6px;font-size:12px;font-weight:bold;cursor:pointer;">
+          💾 Simpan KM Pulang
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./maintenance.js"></script>
+</body>
+</html>

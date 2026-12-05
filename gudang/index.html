@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Portal Stok &amp; Delivery - PT. KNB</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <link rel="stylesheet" href="../shared/styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <style>
+    .modal-card-dispatch { max-width: 480px; }
+    .grid-dispatch-layout { display: flex; flex-direction: column; gap: 0; }
+    @media (min-width: 768px) {
+      .modal-card-dispatch { max-width: 1020px; width: 95vw; padding: 24px; }
+      .grid-dispatch-layout { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 24px; }
+      .dispatch-right-col { border-left: 1.5px dashed #e2e8f0; padding-left: 20px; }
+    }
+  </style>
+</head>
+<body class="portal-body">
+  <div class="portal-container">
+
+    <div class="dept-header">
+      <div>
+        <div class="dept-header-sub">Divisi Stok &amp; Delivery</div>
+        <div class="dept-header-name" id="myNamaGudang">Memuat...</div>
+        <div class="dept-header-meta">Level <span id="myLevelGudang">-</span> • <span id="myNikGudang">-</span></div>
+      </div>
+      <button type="button" id="btnRefreshGudang" class="btn-refresh">🔄 Refresh</button>
+    </div>
+
+    <div class="section-bar">
+      <span class="section-title">DAFTAR TUGAS GUDANG &amp; DELIVERY:</span>
+      <span id="labelTotalTugasGudang" class="section-count">0 Pesanan</span>
+    </div>
+
+    <div id="taskListGudang">
+      <div style="text-align:center;padding:30px;color:#64748b;background:#fff;border-radius:10px;border:1px solid #cbd5e1;">Memuat tugas gudang...</div>
+    </div>
+
+  </div>
+
+  <!-- MODAL 1: DISPATCH PELEPASAN ARMADA -->
+  <div id="modalDispatch" class="modal-overlay">
+    <div class="modal-card modal-card-dispatch">
+      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1.5px solid #e2e8f0;padding-bottom:8px;margin-bottom:12px;">
+        <div style="font-weight:900;font-size:15.5px;color:#0284c7;" id="dispModalTitle">🚚 PELEPASAN ARMADA PENGIRIMAN</div>
+        <button type="button" id="btnCloseDispatchTop" style="background:none;border:none;font-size:18px;color:#94a3b8;cursor:pointer;">✖</button>
+      </div>
+
+      <div id="dspGlobalError" style="display:none;background:#fef2f2;border:1.5px solid #fca5a5;color:#dc2626;padding:9px;border-radius:8px;font-size:11.5px;font-weight:bold;margin-bottom:10px;text-align:center;">
+        ⚠️ Data Belum Lengkap! Periksa kolom yang ditandai merah.
+      </div>
+
+      <input type="hidden" id="dspIdPipeline">
+      <input type="hidden" id="dspKodeStep">
+      <input type="hidden" id="dspIdMobil">
+
+      <div class="grid-dispatch-layout">
+        <div>
+          <label class="form-label" for="dspJenisArmada">Jenis Armada:*</label>
+          <select id="dspJenisArmada" class="form-select">
+            <option value="Internal" selected>🏢 Truk Internal PT. KNB</option>
+            <option value="Pihak ke-3">🚚 Pihak ke-3 / Ekspedisi Sewa</option>
+            <option value="Ambil Sendiri">📦 Ambil Sendiri (Customer)</option>
+          </select>
+
+          <div id="boxArmadaInternal">
+            <label class="form-label" for="dspCariMobil">Pilih Mobil Kantor:*</label>
+            <div style="position:relative;margin-bottom:6px;">
+              <input type="text" id="dspCariMobil" class="form-input" placeholder="Ketik kode/nama/plat mobil (mis: TRK)..." autocomplete="off" style="margin-bottom:0;">
+              <div id="suggestBoxMobil" class="suggest-box d-none"></div>
+            </div>
+            <div id="errDspMobil" class="error-msg" style="margin-top:2px;">⚠️ Wajib pilih mobil kantor dari daftar!</div>
+          </div>
+
+          <div id="boxEkspedisiVendor" style="display:none;">
+            <label class="form-label" for="dspEkspedisi">Nama Ekspedisi / Vendor:*</label>
+            <input type="text" id="dspEkspedisi" class="form-input" placeholder="CONTOH: DAKOTA CARGO / TRUK SEWA" style="text-transform:uppercase;font-weight:bold;">
+            <div id="errDspEkspedisi" class="error-msg">⚠️ Nama Ekspedisi wajib diisi!</div>
+          </div>
+
+          <div id="boxSopirInternal">
+            <label class="form-label" for="dspSelectSopir">Nama Sopir Internal:*</label>
+            <select id="dspSelectSopir" class="form-select" style="text-transform:uppercase;font-weight:bold;">
+              <option value="">-- PILIH SOPIR --</option>
+            </select>
+            <div id="errDspSelectSopir" class="error-msg">⚠️ Wajib pilih nama sopir!</div>
+          </div>
+
+          <div id="boxSopirManual" style="display:none;">
+            <label class="form-label" for="dspSopirNamaManual">Nama Sopir / Penerima:*</label>
+            <input type="text" id="dspSopirNamaManual" class="form-input" placeholder="CONTOH: PAK JOKO" style="text-transform:uppercase;font-weight:bold;">
+            <div id="errDspSopirManual" class="error-msg">⚠️ Nama Sopir / Penerima wajib diisi!</div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div>
+              <label class="form-label" for="dspPlatTruk">No. Plat Polisi:*</label>
+              <input type="text" id="dspPlatTruk" class="form-input" placeholder="BG 8452 ZB" style="text-transform:uppercase;font-weight:bold;">
+              <div id="errDspPlatTruk" class="error-msg">⚠️ Plat Polisi wajib diisi!</div>
+            </div>
+            <div>
+              <label class="form-label" for="dspSopirWa">No. WA (08..., 10-13 Digit):*</label>
+              <input type="tel" id="dspSopirWa" class="form-input" maxlength="13" inputmode="numeric" placeholder="081234567890">
+              <div id="errDspSopirWa" class="error-msg">⚠️ No. WA wajib diawali 08 (10-13 digit)!</div>
+            </div>
+          </div>
+
+          <div id="boxKmBerangkat">
+            <label class="form-label" for="dspKmBerangkat">KM Spedometer Berangkat (Wajib Internal):*</label>
+            <input type="number" id="dspKmBerangkat" class="form-input" placeholder="Contoh: 45200">
+            <div id="errDspKmBerangkat" class="error-msg">⚠️ KM Spedometer wajib diisi (> 0)!</div>
+          </div>
+        </div>
+
+        <div class="dispatch-right-col">
+          <div id="dspPhotoArea" style="background:#f8fafc;border:1.5px dashed #cbd5e0;padding:12px;border-radius:8px;margin-bottom:6px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <label style="font-size:11px;font-weight:bold;color:#2b6cb0;">📸 Foto Muatan Truk (Maks 8 Foto):*</label>
+              <span id="labelFotoCountGudang" style="font-size:11px;font-weight:700;color:#4a5568;">(0/8 Foto)</span>
+            </div>
+            <button type="button" id="btnPilihFotoGudang" style="width:100%;background:#fff;border:1.5px solid #3182ce;color:#3182ce;padding:8px;border-radius:6px;font-size:12px;font-weight:bold;cursor:pointer;margin:4px 0 6px;">
+              + Ambil / Tambah Foto (Kamera / Galeri)
+            </button>
+            <input type="file" id="inputFotoGudang" accept="image/*" multiple style="display:none;">
+            <div style="font-size:10px;color:#718096;">*Foto otomatis dikompres &amp; disimpan ke Google Drive pesanan ini.</div>
+            <div id="gridPreviewFotoGudang" class="knb-photo-grid"></div>
+          </div>
+          <div id="errDspFoto" class="error-msg">⚠️ Wajib lampirkan minimal 1 foto muatan sebelum berangkat!</div>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;border-top:1px solid #e2e8f0;padding-top:12px;">
+        <button type="button" id="btnCloseDispatchBottom" style="background:#e2e8f0;color:#475569;border:none;padding:10px 18px;border-radius:6px;font-size:12.5px;font-weight:bold;cursor:pointer;">Batal</button>
+        <button type="button" id="btnSubmitDispatch" style="background:#0284c7;color:#fff;border:none;padding:10px 22px;border-radius:6px;font-size:12.5px;font-weight:bold;cursor:pointer;">
+          🚚 Konfirmasi &amp; Berangkatkan Truk
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: POD KONFIRMASI TIBA (UNTUK PIHAK KE-3 / AMBIL SENDIRI) -->
+  <div id="modalGudangPod" class="modal-overlay">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1.5px solid #e2e8f0;padding-bottom:8px;margin-bottom:10px;">
+        <div style="font-weight:900;font-size:14.5px;color:#16a34a;">🏁 KONFIRMASI BARANG TIBA (GUDANG)</div>
+        <button type="button" id="btnCloseGdgPodTop" style="background:none;border:none;font-size:18px;color:#94a3b8;cursor:pointer;">✖</button>
+      </div>
+
+      <input type="hidden" id="gdgPodId">
+      <input type="hidden" id="gdgPodStep">
+      <input type="hidden" id="gdgPodLat">
+      <input type="hidden" id="gdgPodLong">
+
+      <div style="background:#ecfdf5;border:1px solid #a7f3d0;padding:8px 10px;border-radius:6px;font-size:11px;color:#065f46;display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px;">
+        <div>📍 <span id="gdgPodGpsStatus">Mengunci titik GPS...</span></div>
+        <button type="button" id="btnGdgRecheckGps" style="background:#fff;border:1px solid #059669;color:#059669;padding:3px 7px;border-radius:5px;font-size:10px;font-weight:bold;cursor:pointer;">🔄 Cek Ulang</button>
+      </div>
+      <div id="errGdgPodGps" class="error-msg">⚠️ Titik GPS belum terkunci!</div>
+
+      <div id="gdgPodPhotoArea" style="background:#f8fafc;border:1.5px dashed #cbd5e0;padding:10px;border-radius:8px;margin-top:6px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+          <label style="font-size:11px;font-weight:bold;color:#2b6cb0;">📸 Foto Surat Jalan Cap Basah (Maks 8):*</label>
+          <span id="labelFotoCountGdgPod" style="font-size:10.5px;font-weight:700;color:#4a5568;">(0/8 Foto)</span>
+        </div>
+        <button type="button" id="btnPilihFotoGdgPod" style="width:100%;background:#fff;border:1.5px solid #3182ce;color:#3182ce;padding:7px;border-radius:6px;font-size:11.5px;font-weight:bold;cursor:pointer;margin:4px 0 6px;">
+          + Ambil / Tambah Foto
+        </button>
+        <input type="file" id="inputFotoGdgPod" accept="image/*" multiple style="display:none;">
+        <div id="gridPreviewFotoGdgPod" class="knb-photo-grid"></div>
+      </div>
+      <div id="errGdgPodFoto" class="error-msg">⚠️ Minimal 1 foto surat jalan wajib dilampirkan!</div>
+
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;border-top:1px solid #e2e8f0;padding-top:10px;">
+        <button type="button" id="btnCloseGdgPodBottom" style="background:#e2e8f0;color:#475569;border:none;padding:9px 14px;border-radius:6px;font-size:12px;font-weight:bold;cursor:pointer;">Batal</button>
+        <button type="button" id="btnSubmitGdgPod" style="background:#16a34a;color:#fff;border:none;padding:9px 18px;border-radius:6px;font-size:12px;font-weight:bold;cursor:pointer;">
+          ✅ Selesai Diterima
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./gudang.js"></script>
+</body>
+</html>

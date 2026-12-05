@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Portal Produksi - PT. KNB</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <link rel="stylesheet" href="../shared/styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+<body class="portal-body">
+  <div class="portal-container">
+
+    <div class="dept-header">
+      <div>
+        <div class="dept-header-sub">Divisi Produksi</div>
+        <div class="dept-header-name" id="myNamaProduksi">Memuat...</div>
+        <div class="dept-header-meta"><span id="myJabatanProduksi">-</span> • Level <span id="myLevelProduksi">-</span></div>
+      </div>
+      <button type="button" id="btnRefreshProduksi" class="btn-refresh">🔄 Refresh</button>
+    </div>
+
+    <div class="section-bar">
+      <span class="section-title">DAFTAR TUGAS PRODUKSI:</span>
+      <span id="labelTotalTugasProduksi" class="section-count">0 Pesanan</span>
+    </div>
+
+    <div id="taskListProduksi">
+      <div style="text-align:center;padding:30px;color:#64748b;background:#fff;border-radius:10px;border:1px solid #cbd5e1;">Memuat tugas produksi...</div>
+    </div>
+
+  </div>
+
+  <script type="module" src="./produksi.js"></script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Portal Tugas - PT. Karya Naptha Belide</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <link rel="stylesheet" href="./shared/styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+<body class="portal-body">
+  <div class="portal-container" style="padding-top:24px;">
+
+    <!-- LOADING AUTO-CHECK -->
+    <div id="loadingScreen" style="text-align:center;padding:48px 20px;color:#64748b;">
+      <span class="btn-spinner" style="border-top-color:#0284c7;border-color:#cbd5e1;width:28px;height:28px;border-width:3px;"></span>
+      <div style="margin-top:14px;font-size:13px;font-weight:700;">Memverifikasi identitas perangkat...</div>
+    </div>
+
+    <!-- LAYAR PAIRING PERANGKAT -->
+    <div id="pairingScreen" style="display:none;background:#fff;padding:24px;border-radius:14px;border:1.5px solid #cbd5e0;box-shadow:0 6px 24px rgba(0,0,0,0.06);text-align:center;">
+      <div style="font-size:44px;margin-bottom:6px;">🔐</div>
+      <div style="font-size:10.5px;font-weight:800;color:#0284c7;letter-spacing:0.6px;text-transform:uppercase;">PT. KARYA NAPTHA BELIDE</div>
+      <div style="font-weight:900;font-size:17px;color:#1e293b;margin-top:2px;">AKTIVASI PERANGKAT KERJA</div>
+      <div style="font-size:11.5px;color:#64748b;margin:4px 0 16px;">Masukkan NIK / ID Mobil & PIN Resmi Anda:</div>
+
+      <input type="text" id="regNik" class="form-input" placeholder="Contoh: PRD-01 atau TRK-01" autocomplete="username" style="text-transform:uppercase;font-weight:700;text-align:center;">
+      <div id="errRegNik" class="error-msg">⚠️ NIK wajib diisi!</div>
+
+      <input type="password" id="regPin" class="form-input" placeholder="PIN Aktivasi" inputmode="numeric" autocomplete="current-password" style="text-align:center;">
+      <div id="errRegPin" class="error-msg">⚠️ PIN Aktivasi wajib diisi!</div>
+
+      <button type="button" class="btn-action" style="background:#0284c7;margin-top:10px;" id="btnSubmitPairing">
+        🔒 Kunci Perangkat Ini Sekarang
+      </button>
+
+      <div style="margin-top:18px;padding-top:12px;border-top:1px dashed #e2e8f0;font-size:11px;color:#64748b;">
+        Akses Layar Monitoring TV Kantor? <a href="./tv/" style="color:#0284c7;font-weight:700;text-decoration:none;">Buka Mission Control →</a>
+      </div>
+    </div>
+
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
