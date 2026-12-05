@@ -552,4 +552,95 @@ async function handleBypassL5(item) {
       const alasan = document.getElementById('swalBypassAlasan').value.trim();
       if (!targetValue) { Swal.showValidationMessage('Pilih status tujuan bypass!'); return false; }
       if (!alasan) { Swal.showValidationMessage('Alasan bypass wajib diisi!'); return false; }
-      return {
+      return { targetValue, alasan };
+    }
+  });
+  if (!res.isConfirmed) return;
+
+  Swal.fire({ title: 'Mengeksekusi Bypass...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+  try {
+    const resp = await callApi('order_bypass_l5', {
+      idPipeline: item.idPipeline,
+      targetValue: res.value.targetValue,
+      alasan: res.value.alasan
+    });
+    await Swal.fire({ icon: 'success', title: 'Bypass Berhasil!', html: `Status baru:<br><b style="color:#4f46e5;">${escapeHtml(resp.statusBaru)}</b>`, timer: 1700, showConfirmButton: false });
+    await loadOrders(false);
+  } catch (err) {
+    if (err.code !== 'APP_OFF') Swal.fire('Gagal Bypass', err.message, 'error');
+  }
+}
+
+// ============================================================================
+// EVENT BINDINGS
+// ============================================================================
+document.getElementById('btnRefreshMkt').addEventListener('click', () => loadOrders(true));
+document.getElementById('btnOpenCreateOrder').addEventListener('click', openCreateModal);
+document.getElementById('btnCloseMktTop').addEventListener('click', closeOrderModal);
+document.getElementById('btnCloseMktBottom').addEventListener('click', closeOrderModal);
+document.getElementById('btnSimpanMkt').addEventListener('click', submitOrderForm);
+document.getElementById('btnSimpanUrutanSubmit').addEventListener('click', savePriorities);
+
+document.getElementById('mktKodeJenis').addEventListener('change', (e) => applyDynamicFormRules(e.target.value));
+
+const inputCust = document.getElementById('mktCustomer');
+const boxCust = document.getElementById('suggestBoxCustomer');
+inputCust.addEventListener('input', () => {
+  setFieldError('mktCustomer', 'errMktCustomer', false);
+  renderSuggest(inputCust, boxCust, masterBundle.katalog.customers || [], 'Customer baru akan disimpan otomatis.');
+});
+inputCust.addEventListener('focus', () => renderSuggest(inputCust, boxCust, masterBundle.katalog.customers || [], 'Customer baru akan disimpan otomatis.'));
+boxCust.addEventListener('click', (e) => {
+  const btn = e.target.closest('button[data-pick]');
+  if (!btn) return;
+  inputCust.value = btn.dataset.pick.toUpperCase();
+  boxCust.classList.add('d-none');
+  setFieldError('mktCustomer', 'errMktCustomer', false);
+});
+
+const inputProd = document.getElementById('mktProduk');
+const boxProd = document.getElementById('suggestBoxProduk');
+inputProd.addEventListener('input', () => {
+  setFieldError('mktProduk', 'errMktProduk', false);
+  renderSuggest(inputProd, boxProd, masterBundle.katalog.products || [], 'Produk baru akan disimpan otomatis.');
+});
+inputProd.addEventListener('focus', () => renderSuggest(inputProd, boxProd, masterBundle.katalog.products || [], 'Produk baru akan disimpan otomatis.'));
+boxProd.addEventListener('click', (e) => {
+  const btn = e.target.closest('button[data-pick]');
+  if (!btn) return;
+  inputProd.value = btn.dataset.pick.toUpperCase();
+  boxProd.classList.add('d-none');
+  setFieldError('mktProduk', 'errMktProduk', false);
+});
+
+document.addEventListener('click', (e) => {
+  if (!boxCust.contains(e.target) && e.target !== inputCust) boxCust.classList.add('d-none');
+  if (!boxProd.contains(e.target) && e.target !== inputProd) boxProd.classList.add('d-none');
+});
+
+[
+  ['mktNoPermintaan', 'errMktNoPermintaan'], ['mktNoPo', 'errMktNoPo'],
+  ['mktQty', 'errMktQty'], ['mktDeadline', 'errMktDeadline']
+].forEach(([inId, errId]) => {
+  document.getElementById(inId).addEventListener('input', () => setFieldError(inId, errId, false));
+});
+
+document.getElementById('taskListMkt').addEventListener('click', (e) => {
+  const btn = e.target.closest('button[data-act]');
+  if (!btn) return;
+  const act = btn.dataset.act;
+  const id = btn.dataset.id;
+  const item = orderList.find(x => x.idPipeline === id);
+  if (!item) return;
+
+  if (act === 'edit') openEditModal(id);
+  else if (act === 'prio-up') changePriority(id, -1);
+  else if (act === 'prio-down') changePriority(id, 1);
+  else if (act === 'pending') handlePending(id);
+  else if (act === 'resume') handleResume(id);
+  else if (act === 'rollback') handleRollback(item);
+  else if (act === 'archive') handleArchive(id);
+  else if (act === 'bypass') handleBypassL5(item);
+});
+
+window.addEventListener('DOMContentLoaded', init);
