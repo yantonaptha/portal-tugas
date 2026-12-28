@@ -222,9 +222,9 @@ function toggleArmadaFields(val) {
   const plat = document.getElementById('dspPlatTruk');
   const wa = document.getElementById('dspSopirWa');
   plat.readOnly = isInternal;
-  wa.readOnly = isInternal;
   plat.style.background = isInternal ? '#f1f5f9' : '#fff';
-  wa.style.background = isInternal ? '#f1f5f9' : '#fff';
+  wa.readOnly = false;
+  wa.style.background = '#fff';
 }
 
 function openDispatchModal(item, kodeStep) {
