@@ -385,7 +385,7 @@ function renderTampilanGanda(list, changedId) {
 // ============================================================================
 // MODAL DETAIL & SLIDER FOTO
 // ============================================================================
-function bukaModalDetail(idPipeline, isAutoPopup = false, changedStep = null) {
+function bukaModalDetail(idPipeline, isAutoPopup = false) {
   const item = activeDataset.find(x => x.idPipeline === idPipeline);
   if (!item) return;
 
@@ -395,15 +395,6 @@ function bukaModalDetail(idPipeline, isAutoPopup = false, changedStep = null) {
   const gmapsHtml = safeGps !== '#'
     ? `<a href="${escapeHtml(safeGps)}" target="_blank" rel="noopener noreferrer" style="color:#38bdf8;font-weight:bold;">📍 Buka Google Maps</a>`
     : '<span style="color:#64748b;">-</span>';
-
-  const stepsHtml = (item.pipelineSteps || []).map(st => {
-    const isHl = isAutoPopup && changedStep === st.kodeStep;
-    const mark = st.done ? '✅' : (st.isCurrent ? '🔵' : '⬜');
-    const style = isHl ? 'background:#facc15;color:#0f172a;padding:1px 6px;border-radius:4px;font-weight:800;' : '';
-    const dynLog = item.simpleStepsLog && item.simpleStepsLog[st.kodeStep];
-    const dynExtra = dynLog ? ` — ${escapeHtml(dynLog.pic)} (${escapeHtml(dynLog.waktu)})` : '';
-    return `<div style="font-size:11.5px;${style}">${mark} <b>${escapeHtml(st.namaTombol)}</b> <span style="color:${isHl ? '#0f172a' : '#94a3b8'};">[${escapeHtml(st.divisiPelaksana)}]</span>${dynExtra}</div>`;
-  }).join('');
 
   document.getElementById('dtlSpkTitle').textContent = `${item.noPermintaan} - ${item.customer}`;
   document.getElementById('dtlContent').innerHTML = `
@@ -426,13 +417,9 @@ function bukaModalDetail(idPipeline, isAutoPopup = false, changedStep = null) {
     <div><b>📦 Bahan Baku:</b> ${escapeHtml(item.picBahan)} (${escapeHtml(item.waktuBahan)})</div>
     <div><b>⚙️ Mixing:</b> ${escapeHtml(item.picMixing)} | Mulai: ${escapeHtml(item.waktuMulaiMixing)} | Selesai: ${escapeHtml(item.waktuSelesaiMixing)}</div>
     <div><b>🔬 QC Lab:</b> ${escapeHtml(item.statusQc)} (PIC: ${escapeHtml(item.picQc)}, ${escapeHtml(item.waktuQc)})</div>
-    ${item.catatanQc !== '-' ? `<div style="font-size:11px;color:#fca5a5;padding-left:16px;">└ <i>Catatan QC: ${escapeHtml(item.catatanQc)}</i></div>` : ''}
     <div><b>🚛 Logistik:</b> ${escapeHtml(item.jenisArmada)} | ${escapeHtml(item.namaArmada)} (${escapeHtml(item.noPolisiTruk)}) | PIC: ${escapeHtml(item.picKirim)}</div>
     <div><b>⏱️ KM:</b> ${escapeHtml(item.kmBerangkat)} → ${escapeHtml(item.kmPulang)}${item.jarakKm > 0 ? ` (Jarak: ${item.jarakKm} KM)` : ''} | <b>🗺️ GPS:</b> ${gmapsHtml}</div>
     ${item.picMaintenance !== '-' ? `<div><b>🛠️ Maintenance:</b> ${escapeHtml(item.picMaintenance)} | Catatan: ${escapeHtml(item.catatanMaintenance)}</div>` : ''}
-    <hr style="border-color:#334155;margin:8px 0;">
-    <div style="font-weight:bold;color:#38bdf8;margin-bottom:4px;">📌 Progres Alur Pipeline:</div>
-    ${stepsHtml}
   `;
   document.getElementById('modalDetail').classList.add('open');
   if (isAutoPopup) {
