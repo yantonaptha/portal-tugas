@@ -413,9 +413,123 @@ async function submitGdgPod() {
 // ============================================================================
 // AKSI GENERIK, REGEN POD, KOREKSI GPS & ROLLBACK
 // ============================================================================
+async function handleQcAction(item, kodeStep, label) {
+  const res = await Swal.fire({
+    title: label || '🔬 Uji Lab QC',
+    html: `
+      <div style="text-align:left;font-size:12px;">
+        <div style="background:#f8fafc;border:1px solid #e2e8f0;padding:8px 10px;border-radius:6px;margin-bottom:10px;">
+          <b>${escapeHtml(item.noPermintaan)}</b> • ${escapeHtml(item.customer)}<br>
+          <span style="color:#475569;">${escapeHtml(item.produk)} (${escapeHtml(item.qty)} ${escapeHtml(item.satuan)})</span>
+        </div>
+        <label class="form-label" for="swalGdgQcKeputusan">Keputusan QC:*</label>
+        <select id="swalGdgQcKeputusan" class="form-select" style="font-weight:700;">
+          <option value="OK" selected>✅ QC OK (Lolos Uji)</option>
+          <option value="BELUM_OK">⚠️ QC Belum OK (Perlu Penyesuaian)</option>
+        </select>
+        <label class="form-label" for="swalGdgQcCatatan">Catatan QC (Opsional jika OK, Wajib jika Belum OK):</label>
+        <textarea id="swalGdgQcCatatan" class="form-textarea" rows="2" placeholder="Contoh: Lolos uji spesifikasi laboratorium..."></textarea>
+      </div>`,
+    showCancelButton: true,
+    confirmButtonColor: '#059669',
+    confirmButtonText: '✅ Konfirmasi QC OK',
+    cancelButtonText: 'Batal',
+    didOpen: () => {
+      const sel = document.getElementById('swalGdgQcKeputusan');
+      const btnConfirm = Swal.getConfirmButton();
+      sel.addEventListener('change', () => {
+        if (sel.value === 'BELUM_OK') {
+          btnConfirm.textContent = '⚠️ Simpan QC Belum OK';
+          btnConfirm.style.backgroundColor = '#d97706';
+        } else {
+          btnConfirm.textContent = '✅ Konfirmasi QC OK';
+          btnConfirm.style.backgroundColor = '#059669';
+        }
+      });
+    },
+    preConfirm: () => {
+      const keputusan = document.getElementById('swalGdgQcKeputusan').value;
+      const catatan = document.getElementById('swalGdgQcCatatan').value.trim();
+      if (keputusan === 'BELUM_OK' && !catatan) {
+        Swal.showValidationMessage('Catatan penyesuaian wajib diisi jika QC Belum OK!');
+        return false;
+      }
+      return { keputusan, catatan };
+    }
+  });
+  if (!res.isConfirmed) return;
+
+  Swal.fire({ title: 'Memproses QC...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+  try {
+    await callApi('order_execute_step', {
+      idPipeline: item.idPipeline,
+      kodeStep,
+      keputusan: res.value.keputusan,
+      catatan: res.value.catatan
+    }, { includeRequestId: true });
+    Swal.fire({ icon: 'success', title: 'Status QC Diperbarui!', timer: 1200, showConfirmButton: false });
+    await loadTasks(false);
+  } catch (err) {
+    if (err.code !== 'APP_OFF') Swal.fire('Gagal Update', err.message, 'error');
+  }
+}
+
+async function handleKmPulangAction(item, kodeStep, label) {
+  const kmBerangkatNum = parseFloat(item.kmBerangkat) || 0;
+  const res = await Swal.fire({
+    title: label || '🏢 Catat KM Pulang Kantor',
+    html: `
+      <div style="text-align:left;font-size:12px;">
+        <div style="background:#f8fafc;border:1px solid #e2e8f0;padding:8px 10px;border-radius:6px;margin-bottom:10px;">
+          <b>${escapeHtml(item.noPermintaan)}</b> • ${escapeHtml(item.customer)}<br>
+          🚛 ${escapeHtml(item.namaArmada)} (${escapeHtml(item.noPolisiTruk)})<br>
+          📏 <b>KM Berangkat:</b> <code>${escapeHtml(item.kmBerangkat)}</code>
+        </div>
+        <label class="form-label" for="swalGdgKmPulang">KM Spedometer Pulang (Tiba di Kantor):*</label>
+        <input type="number" id="swalGdgKmPulang" class="form-input" inputmode="numeric" placeholder="Masukkan angka KM pulang...">
+      </div>`,
+    showCancelButton: true,
+    confirmButtonColor: '#4f46e5',
+    confirmButtonText: '💾 Simpan KM Pulang',
+    cancelButtonText: 'Batal',
+    didOpen: () => {
+      document.getElementById('swalGdgKmPulang').focus();
+    },
+    preConfirm: () => {
+      const raw = document.getElementById('swalGdgKmPulang').value.trim();
+      const kmNum = parseFloat(raw);
+      if (isNaN(kmNum) || kmNum <= 0) {
+        Swal.showValidationMessage('Angka KM Spedometer Pulang wajib diisi (> 0)!');
+        return false;
+      }
+      if (kmBerangkatNum > 0 && kmNum <= kmBerangkatNum) {
+        Swal.showValidationMessage(`KM Pulang (${kmNum}) harus lebih besar dari KM Berangkat (${kmBerangkatNum})!`);
+        return false;
+      }
+      return String(kmNum);
+    }
+  });
+  if (!res.isConfirmed) return;
+
+  Swal.fire({ title: 'Menyimpan KM Pulang...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+  try {
+    await callApi('order_execute_step', {
+      idPipeline: item.idPipeline,
+      kodeStep,
+      kmPulang: res.value
+    }, { includeRequestId: true });
+    Swal.fire({ icon: 'success', title: 'KM Pulang Tersimpan!', timer: 1200, showConfirmButton: false });
+    await loadTasks(false);
+  } catch (err) {
+    if (err.code !== 'APP_OFF') Swal.fire('Gagal Update', err.message, 'error');
+  }
+}
+
 async function handleExecuteAction(item, kodeStep, tipeUi, label) {
   if (tipeUi === 'FORM_DISPATCH') return openDispatchModal(item, kodeStep);
   if (tipeUi === 'FORM_POD') return openGdgPodModal(item, kodeStep);
+  if (tipeUi === 'FORM_QC') return handleQcAction(item, kodeStep, label);
+  if (tipeUi === 'FORM_KM_PULANG') return handleKmPulangAction(item, kodeStep, label);
 
   let catatan = '';
   if (tipeUi === 'KLIK_CATATAN') {
