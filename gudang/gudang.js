@@ -309,7 +309,7 @@ async function submitDispatch() {
   }
 
   if (!platTruk) { setErr('dspPlatTruk', 'errDspPlatTruk', true); hasErr = true; }
-  if (!noWa || !noWa.startsWith('08') || noWa.length < 10) { setErr('dspSopirWa', 'errDspSopirWa', true); hasErr = true; }
+  if (noWa && (!noWa.startsWith('08') || noWa.length < 10 || noWa.length > 13)) { setErr('dspSopirWa', 'errDspSopirWa', true); hasErr = true; }
   if (photos.length === 0) { dispatchPhotoPicker.markError(true); hasErr = true; }
 
   document.getElementById('dspGlobalError').style.display = hasErr ? 'block' : 'none';
