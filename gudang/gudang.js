@@ -328,7 +328,7 @@ async function submitDispatch() {
       idMobil,
       namaArmada,
       sopirNama,
-      nomorWaSopir: noWa,
+      nomorWaSopir: noWa || '-',
       platTruk,
       kmBerangkat: jenisArmada === 'Internal' ? km : '',
       fotoBerangkatArray: photos
